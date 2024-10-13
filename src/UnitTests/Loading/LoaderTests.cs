@@ -733,4 +733,68 @@ internal class LoaderTests
             m.Return();
         });
     }
+
+    [Test]
+    public void Ldr_TestFlaggroup()
+    {
+        string sExpected =
+        #region Expected
+@"
+{ id:1, lbl:Start, in:[], out:[2,3,8,9,12,18] }
+
+{ id:18, lbl:#0<32>, in:[1], out:[20] }
+{ id:12, lbl:#1<32>, in:[1], out:[13] }
+{ id:8, lbl:def_r0, in:[1], out:[10,20] }
+
+{ id:3, lbl:<Entry>, in:[1], out:[5] }
+
+{ id:5, lbl:l00001000, in:[3], out:[15] }
+
+{ id:15, lbl:branch, in:[5,14], out:[16,17] }
+
+{ id:17, lbl:15.true, in:[15], out:[7] }
+
+{ id:16, lbl:15.false, in:[15], out:[6] }
+
+{ id:6, lbl:l00001008, in:[16], out:[7] }
+
+{ id:7, lbl:skip, in:[17,6], out:[19,20,9] }
+
+{ id:9, lbl:def_r1, in:[1], out:[10,9,9,23] }
+{ id:10, lbl: - , in:[_,8,9], out:[11] }
+{ id:11, lbl:cond, in:[_,10], out:[13] }
+{ id:13, lbl: & , in:[_,11,12], out:[14] }
+{ id:14, lbl:Test(EQ), in:[_,13], out:[15] }
+{ id:20, lbl:phi_20, in:[7,18,8], out:[21] }
+
+{ id:19, lbl:return, in:[7], out:[4] }
+
+{ id:4, lbl:<Exit>, in:[19], out:[2,21,23] }
+
+{ id:23, lbl:use_r1, in:[4,9], out:[2] }
+{ id:21, lbl:use_r0, in:[4,20], out:[2] }
+
+{ id:2, lbl:Stop, in:[1,4,21,23], out:[] }
+
+";
+        #endregion
+
+        RunTest(sExpected, m =>
+        {
+            var r0 = m.Reg(this.r0);
+            var r1 = m.Reg(this.r1);
+            var r2 = m.Reg(this.r2);
+            var r3 = m.Reg(this.r3);
+            var SCZ = m.FlagGroup(this.psw, 0x7, "SCZ");
+            var Z = m.FlagGroup(this.psw, 0x1, "Z");
+
+            m.Assign(SCZ, m.Cond(m.ISub(r0, r1)));
+            m.Branch(m.Test(ConditionCode.EQ, Z), "skip");
+
+            m.Assign(r0, 0);
+
+            m.Label("skip");
+            m.Return();
+        });
+    }
 }

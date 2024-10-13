@@ -323,6 +323,9 @@ public class Loader : InstructionVisitor<Node>, ExpressionVisitor<Node>
 
     public Node VisitTestCondition(TestCondition tc)
     {
+        var exp = tc.Expression.Accept(this);
+        var tcNode = factory.Test(tc.ConditionCode, exp);
+        return tcNode;
         throw new NotImplementedException();
     }
 

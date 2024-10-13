@@ -114,18 +114,25 @@ public class NodeFactory
         return new UnaryNode(NextId(), dataType, @operator, null, expNode);
     }
 
-    public UseNode Use(Storage storage, CFNode ctrlNode, Node node)
-    {
-        return new UseNode(NextId(), storage, ctrlNode, node);
-    }
-
     public StoreNode Store(DataType dataType, CFNode memoryId, Node eaNode, Node srcNode)
     {
         return new StoreNode(NextId(), dataType, memoryId, eaNode, srcNode);
     }
 
+    public Node Test(ConditionCode conditionCode, Node exp)
+    {
+        return new TestNode(NextId(), conditionCode, exp);
+    }
+
+    public UseNode Use(Storage storage, CFNode ctrlNode, Node node)
+    {
+        return new UseNode(NextId(), storage, ctrlNode, node);
+    }
+
     private int NextId()
     {
+        if (nextNodeId == 21)
+            _ = this; //$DEBUG
         return ++nextNodeId;
     }
 

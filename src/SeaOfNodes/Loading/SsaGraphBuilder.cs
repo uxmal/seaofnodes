@@ -67,7 +67,6 @@ public class SsaGraphBuilder
             var use = factory.Use(stg, blockNodes[exitBlock], node);
             w.AddEdge(use, factory.StopNode);
         }
-
     }
 
     private Worker CreateWorker(SsaGraphBuilder ssaGraphBuilder, Storage stg)
@@ -217,8 +216,11 @@ public class SsaGraphBuilder
                 same = CreateDefNode();
             }
             var users = phi.OutNodes.Where(n => n != phi); // Remember all users except the phi itself
-            ReplaceBy(users, phi, same); // Reroute all uses of phi to same and remove phi
-                                         // Try to recursively remove all phi users, which might have become trivial
+            ReplaceUses(users, phi, same); // Reroute all uses of phi to same and remove phi
+                                           // Try to recursively remove all phi users, which might have become trivial
+            var uses = phi.InNodes.Where(n => n != null && n != phi);
+            ReplaceDefs(uses, phi, same);
+
             foreach (var use in users)
             {
                 if (use is PhiNode usingPhi)
@@ -227,7 +229,7 @@ public class SsaGraphBuilder
             return same;
         }
 
-        private void ReplaceBy(IEnumerable<Node> users, PhiNode phi, Node same)
+        private void ReplaceUses(IEnumerable<Node> users, PhiNode phi, Node same)
         {
             foreach (var user in users)
             {
@@ -235,6 +237,18 @@ public class SsaGraphBuilder
                 {
                     if (user.InNodes[i] == phi)
                         user.SetInput(i, same);
+                }
+            }
+        }
+
+        private void ReplaceDefs(IEnumerable<Node> defs, PhiNode phi, Node same)
+        {
+            foreach (var def in defs)
+            {
+                for (int i = 0; i < def.OutNodes.Count; ++i)
+                {
+                    if (def.OutNodes[i] == phi)
+                        def.SetOutput(i, same);
                 }
             }
         }

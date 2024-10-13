@@ -84,11 +84,15 @@ namespace SeaOfNodes.Nodes
             }
         }
 
-        public void SetInput(int i, Node same)
+        public void SetInput(int i, Node node)
         {
-            throw new NotImplementedException();
+            this.inNodes[i] = node;
         }
 
+        public void SetOutput(int i, Node node)
+        {
+            this.outNodes[i] = node;
+        }
 
         public TextWriter Write(TextWriter writer)
         {
