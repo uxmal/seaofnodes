@@ -218,7 +218,7 @@ public class SsaGraphBuilder
             var users = phi.OutNodes.Where(n => n != phi); // Remember all users except the phi itself
             ReplaceUses(users, phi, same); // Reroute all uses of phi to same and remove phi
                                            // Try to recursively remove all phi users, which might have become trivial
-            var uses = phi.InNodes.Where(n => n != null && n != phi);
+            IEnumerable<Node> uses = phi.InNodes.Where(n => n != null && n != phi)!;
             ReplaceDefs(uses, phi, same);
 
             foreach (var use in users)
@@ -569,12 +569,12 @@ public class SsaGraphBuilder
             if (alias.Bits == mask)
                 return alias.Node;  // Don't need to slice if the bits match exactly.
             var e = builder.factory.Binary(
-                grf.Width,
+                grf.DataType,
                 Operator.And,
                 alias.Node,
                 builder.factory.Constant(
                     Constant.Create(
-                        grf.Width,
+                        grf.DataType,
                         mask)));
             return e;
         }

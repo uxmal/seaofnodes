@@ -8,6 +8,7 @@ using Reko.Core.Lib;
 using Reko.Core.Machine;
 using Reko.Core.Memory;
 using Reko.Core.Rtl;
+using Reko.Core.Serialization;
 using Reko.Core.Types;
 using System.Diagnostics.CodeAnalysis;
 
@@ -62,6 +63,8 @@ namespace SeaOfNodes.UnitTests.Loading
         public RegisterStorage StackRegister { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
         public PrimitiveType WordWidth => throw new NotImplementedException();
+
+        public MemoryMap_v1? MemoryMap { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
         public IAssembler CreateAssembler(string? asmDialect)
         {
@@ -158,7 +161,7 @@ namespace SeaOfNodes.UnitTests.Loading
             throw new NotImplementedException();
         }
 
-        public CallingConvention? GetCallingConvention(string? ccName)
+        public ICallingConvention? GetCallingConvention(string? ccName)
         {
             throw new NotImplementedException();
         }
@@ -311,6 +314,11 @@ namespace SeaOfNodes.UnitTests.Loading
         }
 
         public bool TryRead(EndianImageReader rdr, PrimitiveType dt, [MaybeNullWhen(false)] out Constant value)
+        {
+            throw new NotImplementedException();
+        }
+
+        ICallingConvention? IProcessorArchitecture.GetCallingConvention(string? ccName)
         {
             throw new NotImplementedException();
         }

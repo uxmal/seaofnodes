@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Reko.Core.Operators;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -18,7 +19,7 @@ public class SsaLikePrinter
     {
         var left = bin.InNodes[1]!;
         var right = bin.InNodes[2]!;
-        sb.AppendLine($"    {RenderVar(bin.NodeId)} = {Render(left)} {bin.Operator} {Render(right)}");
+        sb.AppendLine($"    {RenderVar(bin.NodeId)} = {Render(left)} {Render(bin.Operator)} {Render(right)}");
         return sb;
     }
 
@@ -31,7 +32,7 @@ public class SsaLikePrinter
     public StringBuilder VisitBranchNode(BranchNode branch, StringBuilder sb)
     {
         var predicate = branch.InNodes[1];
-        var target = ((BlockNode)branch.OutNodes[1]!).Block;
+        var target = ((BlockNode) branch.OutNodes[1].OutNodes[0]).Block;
         sb.AppendLine($"    branch {Render(predicate)} {target.DisplayName}");
         return sb;
     }
@@ -188,9 +189,15 @@ public class SsaLikePrinter
         return sb;
     }
 
+    public StringBuilder VisitTest(TestNode test, StringBuilder sb)
+    {
+        sb.AppendLine($"    {RenderVar(test.NodeId)} = Test({test.ConditionCode}, {Render(test.InNodes[1]!)})");
+        return sb;
+    }
+
     public StringBuilder VisitUnaryNode(UnaryNode unary, StringBuilder sb)
     {
-        sb.AppendLine($"    {RenderVar(unary.NodeId)} = {unary.Operator}{Render(unary.InNodes[1]!)}");
+        sb.AppendLine($"    {RenderVar(unary.NodeId)} = {Render(unary.Operator)}{Render(unary.InNodes[1]!)}");
         return sb;
     }
 
@@ -199,6 +206,26 @@ public class SsaLikePrinter
         var useVar = use.InNodes[1]!;
         sb.AppendLine($"    use {use.Storage}:{Render(useVar)}");
         return sb;
+    }
+
+    private string Render(BinaryOperator op)
+    {
+        return op.Type switch
+        {
+            OperatorType.And => "&",
+            OperatorType.Eq => "==",
+            OperatorType.IAdd => "+",
+            OperatorType.ISub => "-",
+            _ => throw new NotImplementedException($"Render:{op.Type}")
+        };
+    }
+
+    private string Render(UnaryOperator op)
+    {
+        return op.Type switch
+        {
+            _ => throw new NotImplementedException($"Render:{op.Type}")
+        };
     }
 
     private string RenderVar(int nodeId)

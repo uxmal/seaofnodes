@@ -12,6 +12,8 @@ public class TestNode : Node
 
     public ConditionCode ConditionCode { get; }
 
+    public Node Expression => this.InNodes[1]!;
+
     protected override string Name => $"Test({ConditionCode})";
 
     public override T Accept<T>(INodeVisitor<T> visitor)

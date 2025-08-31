@@ -8,7 +8,7 @@ namespace SeaOfNodes.UnitTests.Loading;
 
 public class ProcedureBuilder : ExpressionEmitter
 {
-    private static readonly Block dummy = new Block(null!, null!, "@DUMMY@");
+    private static readonly Block dummy = new Block(null!, default, "@DUMMY@");
 
     private readonly Procedure proc;
     private readonly Dictionary<string, Block> labeledBlocks;
@@ -218,7 +218,7 @@ public class ProcedureBuilder : ExpressionEmitter
         uint flags,
         string name)
     {
-        return proc.Frame.EnsureFlagGroup(statusReg, flags, name, statusReg.DataType);
+        return proc.Frame.EnsureFlagGroup(new FlagGroupStorage(statusReg, flags, name));
     }
 
     public class CallBuilder

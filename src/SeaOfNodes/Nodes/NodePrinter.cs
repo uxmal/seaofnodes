@@ -148,7 +148,7 @@ namespace SeaOfNodes.Nodes
             List<Node> rpos = [];
             BitSet visit = new();
             for (int i = bfs._lim; i < bfs._bfs.Count; i++)
-                PostOrder(bfs._bfs[i], rpos, visit, bfs._bs);
+                PostOrder(bfs._bfs[i], null, rpos, visit, bfs._bs);
             // Reverse the post-order walk
             bool gap = false;
             for (int i = rpos.Count - 1; i >= 0; i--)
@@ -178,6 +178,10 @@ namespace SeaOfNodes.Nodes
         }
 
 
+        /// <summary>
+        /// Starting at a <see cref="StopNode"/>, walk the graph
+        /// following in edges.
+        /// </summary>
         public static StringBuilder PrettyPrintSsa(Node node, int depth, StringBuilder sb)
         {
             var ssaLike = new SsaLikePrinter();
@@ -188,7 +192,7 @@ namespace SeaOfNodes.Nodes
             List<Node> rpos = [];
             BitSet visit = new();
             for (int i = bfs._lim; i < bfs._bfs.Count; i++)
-                PostOrder(bfs._bfs[i], rpos, visit, bfs._bs);
+                PostOrder(bfs._bfs[i], null, rpos, visit, bfs._bs);
             // Reverse the post-order walk
             bool gap = false;
             for (int i = rpos.Count - 1; i >= 0; i--)
@@ -221,27 +225,29 @@ namespace SeaOfNodes.Nodes
             return n is not CFProjectionNode;
         }
 
-        private static void PostOrder(Node n, List<Node> rpos, BitSet visit, BitSet bfs)
+        private static void PostOrder(Node n, Node? prev, List<Node> rpos, BitSet visit, BitSet bfs)
         {
             if (!bfs.get(n.NodeId))
                 return;  // Not in the BFS visit
             if (visit.get(n.NodeId))
                 return; // Already post-order walked
             visit.set(n.NodeId);
+            Debug.Print("Entered: {0}{1}", n, (prev is not null? $" from {prev}" : ""));
             // First walk the CFG, then everything
             if (n.IsCFG())
             {
                 foreach (Node use in n.OutNodes)
                     if (use is not null && use.IsCFG() && use.OutNodes.Count >= 1)
-                        PostOrder(use, rpos, visit, bfs);
+                        PostOrder(use, n, rpos, visit, bfs);
                 foreach (Node use in n.OutNodes)
                     if (use is not null && use.IsCFG())
-                        PostOrder(use, rpos, visit, bfs);
+                        PostOrder(use, n, rpos, visit, bfs);
             }
             foreach (Node use in n.OutNodes)
                 if (use is not null)
-                    PostOrder(use, rpos, visit, bfs);
+                    PostOrder(use, n, rpos, visit, bfs);
             // Post-order
+            Debug.Print("Left: {0}", n);
             rpos.Add(n);
         }
 
@@ -292,6 +298,7 @@ namespace SeaOfNodes.Nodes
                         Swap(i, --lim);
                 _lim = lim;
             }
+
             private void Swap(int x, int y)
             {
                 if (x == y) return;

@@ -1,5 +1,7 @@
 ﻿using Reko.Core.Collections;
 using Reko.Core.Diagnostics;
+using Reko.Core.Expressions;
+using Reko.Core.Operators;
 using SeaOfNodes.Nodes;
 using System.Diagnostics;
 
@@ -41,11 +43,7 @@ public class PeepholeOptimizer : INodeVisitor<Node?>
             var c = bin.Operator.ApplyConstants(bin.DataType, cleft.Value, cright.Value);
             return factory.Constant(c);
         }
-        switch (bin.Operator.Type)
-        {
-        default:
-        throw new NotImplementedException();
-        }
+        return null;
     }
 
     public Node? VisitBlockNode(BlockNode block)
@@ -56,7 +54,7 @@ public class PeepholeOptimizer : INodeVisitor<Node?>
 
     public Node? VisitBranchNode(BranchNode branch)
     {
-        throw new NotImplementedException();
+        return null;
     }
 
     public Node? VisitCallNode(CallNode call)
@@ -66,7 +64,7 @@ public class PeepholeOptimizer : INodeVisitor<Node?>
 
     public Node? VisitCFProjectionNode(CFProjectionNode projection)
     {
-        throw new NotImplementedException();
+        return null;
     }
 
     public Node? VisitConditionOf(ConditionOfNode cond)
@@ -83,7 +81,7 @@ public class PeepholeOptimizer : INodeVisitor<Node?>
 
     public Node? VisitDefNode(DefNode def)
     {
-        throw new NotImplementedException();
+        return null;
     }
 
     public Node? VisitMemoryAccessNode(MemoryAccessNode access)
@@ -93,7 +91,8 @@ public class PeepholeOptimizer : INodeVisitor<Node?>
 
     public Node? VisitPhiNode(PhiNode phi)
     {
-        throw new NotImplementedException();
+        //$TODO: phi elim.
+        return null;
     }
 
     public Node? VisitProcedureConstantNode(ProcedureConstantNode proc)
@@ -137,6 +136,37 @@ public class PeepholeOptimizer : INodeVisitor<Node?>
     public Node? VisitStoreNode(StoreNode stop)
     {
         trace.Verbose(nameof(StoreNode));
+        return null;
+    }
+
+    public Node? VisitTest(TestNode test)
+    {
+        trace.Verbose($"Peep: {nameof(TestNode)}: {test}");
+        var e = test.Expression;
+        if (e is BinaryNode bin &&
+            bin.Operator.Type == OperatorType.And &&
+            e.InNodes[2] is ConstantNode)
+        {
+            e = bin.InNodes[1]!;
+        }
+        if (e is ConditionOfNode cond)
+        {
+            switch (test.ConditionCode)
+            { 
+            case ConditionCode.EQ:
+                if (cond.Expression is BinaryNode sub &&
+                    sub.Operator.Type == OperatorType.ISub)
+                {
+                    return factory.Eq(sub.InNodes[1]!, sub.InNodes[2]!);
+                }
+                else
+                {
+                    throw new NotImplementedException("Need DataType on all nodes first.");
+                }
+            default:
+                throw new NotImplementedException();
+            }
+        }
         return null;
     }
 

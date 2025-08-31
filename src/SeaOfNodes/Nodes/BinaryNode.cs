@@ -39,10 +39,19 @@ namespace SeaOfNodes.Nodes
             writer.Write('(');
             Left.Write(writer, visited);
             writer.Write(' ');
-            writer.Write(this.Operator);
+            writer.Write(WriteOperator(this.Operator.Type));
             writer.Write(' ');
             Right.Write(writer, visited).Write(')');
             return writer;
+        }
+
+        private static string WriteOperator(OperatorType type)
+        {
+            switch (type)
+            {
+            case OperatorType.IAdd: return "+";
+            default: throw new NotImplementedException($"{type}");
+            }
         }
     }
 }

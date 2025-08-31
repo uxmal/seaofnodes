@@ -54,11 +54,24 @@ public class NodeFactory
         return new ConstantNode(NextId(), StartNode, value);
     }
 
+    /// <summary>
+    /// Create a <see cref="DefNode"/> for a <see cref="Storage"/> that is live-in 
+    /// to the procedure.
+    /// </summary>
+    /// <param name="stg"></param>
+    /// <returns></returns>
     public DefNode Def(Storage stg)
     {
         return new DefNode(NextId(), StartNode, stg);
     }
 
+    /// <summary>
+    /// Create a <see cref="DefNode"/> for a <see cref="Storage"/> that
+    /// models the storage modified by a call node..
+    /// </summary>
+    /// <param name="node"></param>
+    /// <param name="stg"></param>
+    /// <returns></returns>
     public DefNode Def(CFNode node, Storage stg)
     {
         return new DefNode(NextId(), node, stg);
@@ -131,9 +144,15 @@ public class NodeFactory
 
     private int NextId()
     {
-        if (nextNodeId == 21)
-            _ = this; //$DEBUG
         return ++nextNodeId;
     }
 
+    // Convenience methods
+    public Node? Eq(Node node1, Node node2)
+    {
+        return Binary(
+            PrimitiveType.Bool,
+            Operator.Eq,
+            node1, node2);
+    }
 }

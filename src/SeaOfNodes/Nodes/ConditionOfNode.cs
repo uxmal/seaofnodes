@@ -7,6 +7,9 @@ public class ConditionOfNode : Node
         : base(nodeId, null, expr)
     {
     }
+
+    public Node Expression => InNodes[1]!;
+
     protected override string Name => "cond";
 
     public override T Accept<T>(INodeVisitor<T> visitor)

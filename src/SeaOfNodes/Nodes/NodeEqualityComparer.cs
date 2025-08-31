@@ -146,6 +146,11 @@ namespace SeaOfNodes.Nodes
                 throw new NotImplementedException();
             }
 
+            public bool VisitTest(TestNode test, Node ctx)
+            {
+                throw new NotImplementedException();
+            }
+
             public bool VisitUnaryNode(UnaryNode unary, Node ctx)
             {
                 throw new NotImplementedException();
@@ -245,6 +250,11 @@ namespace SeaOfNodes.Nodes
             }
 
             public int VisitStoreNode(StoreNode store)
+            {
+                throw new NotImplementedException();
+            }
+
+            public int VisitTest(TestNode test)
             {
                 throw new NotImplementedException();
             }
